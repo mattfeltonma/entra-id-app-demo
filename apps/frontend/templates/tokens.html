@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tokens</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f0f0; }
+
+        .navbar {
+            background: #0078d4;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { color: white; font-size: 20px; font-weight: bold; }
+
+        .user-menu { position: relative; }
+        .user-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-btn:hover { background: rgba(255,255,255,0.3); }
+        .user-btn::after { content: '▼'; font-size: 10px; }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+            z-index: 100;
+            padding-top: 5px;
+        }
+        .dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 15px;
+        }
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            background: white;
+        }
+        .dropdown a:hover { background: #f5f5f5; }
+        .dropdown .divider { border-top: 1px solid #eee; background: white; margin: 0; }
+        .user-menu:hover .dropdown { display: block; }
+
+        .content {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .tokens-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 100%;
+        }
+        .tokens-card h1 {
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0078d4;
+        }
+
+        .token-section { margin-bottom: 30px; }
+        .token-section:last-of-type { margin-bottom: 0; }
+
+        .token-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .token-label {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0078d4;
+        }
+
+        /* Tab bar for Header / Payload */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0;
+        }
+        .tab-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px 5px 0 0;
+            font-size: 12px;
+            cursor: pointer;
+            color: #555;
+        }
+        .tab-btn.active {
+            background: #f8f8f8;
+            color: #0078d4;
+            font-weight: bold;
+            border-bottom: 2px solid #f8f8f8;
+        }
+
+        .token-box {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 0 5px 5px 5px;
+            padding: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            word-break: break-all;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .token-box.none {
+            color: #999;
+            font-style: italic;
+            font-family: Arial, sans-serif;
+            border-radius: 5px;
+        }
+
+        .divider { border-top: 1px solid #eee; margin: 25px 0; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #0078d4;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">My App</div>
+        <div class="user-menu">
+            <button class="user-btn">{{ username }}</button>
+            <div class="dropdown">
+                <a href="/profile">Profile</a>
+                <a href="/tokens">Tokens</a>
+                <a href="/groups">Groups</a>
+                <a href="/story">Story</a>
+                <div class="divider"></div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="tokens-card">
+            <h1>My Tokens</h1>
+
+            <!-- Access Token -->
+            <div class="token-section">
+                <div class="token-header">
+                    <span class="token-label">Access Token</span>
+                </div>
+                {% if access_token %}
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="showTab('access-token', 'header', this)">Header</button>
+                    <button class="tab-btn" onclick="showTab('access-token', 'payload', this)">Payload</button>
+                </div>
+                <div class="token-box" id="access-token-header">{{ access_token.header | tojson(indent=2) }}</div>
+                <div class="token-box" id="access-token-payload" style="display:none">{{ access_token.payload | tojson(indent=2) }}</div>
+                {% else %}
+                <div class="token-box none">Not available</div>
+                {% endif %}
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ID Token -->
+            <div class="token-section">
+                <div class="token-header">
+                    <span class="token-label">ID Token</span>
+                </div>
+                {% if id_token %}
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="showTab('id-token', 'header', this)">Header</button>
+                    <button class="tab-btn" onclick="showTab('id-token', 'payload', this)">Payload</button>
+                </div>
+                <div class="token-box" id="id-token-header">{{ id_token.header | tojson(indent=2) }}</div>
+                <div class="token-box" id="id-token-payload" style="display:none">{{ id_token.payload | tojson(indent=2) }}</div>
+                {% else %}
+                <div class="token-box none">Not available</div>
+                {% endif %}
+            </div>
+
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function showTab(prefix, part, btn) {
+            ['header', 'payload'].forEach(p => {
+                document.getElementById(`${prefix}-${p}`).style.display = 'none';
+            });
+            document.getElementById(`${prefix}-${part}`).style.display = 'block';
+            btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# General shit
+*.env
+.env
+*.proxy
+.proxy
+.DS_Store
+
+# Python virtual environments
+.venv
+
+# Flask data
+.flask_session

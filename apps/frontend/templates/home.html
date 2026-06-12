@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f0f0; }
+        
+        /* Navigation bar */
+        .navbar {
+            background: #0078d4;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        /* User dropdown */
+        .user-menu {
+            position: relative;
+        }
+        .user-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-btn::after {
+            content: '▼';
+            font-size: 10px;
+        }
+        
+        /* Dropdown menu */
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+            z-index: 100;
+            /* Remove margin, use padding-top on invisible area instead */
+            padding-top: 5px;
+            margin-top: 0;
+            /* Extend clickable area upward */
+            background-clip: padding-box;
+        }
+        /* Invisible bridge between button and dropdown */
+        .dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 15px;
+        }
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            background: white;
+        }
+        .dropdown a:hover {
+            background: #f5f5f5;
+        }
+        .dropdown .divider {
+            border-top: 1px solid #eee;
+            background: white;
+        }
+        .user-menu:hover .dropdown {
+            display: block;
+        }
+        
+        /* Main content */
+        .content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: calc(100vh - 60px);
+        }
+        .welcome-card {
+            text-align: center;
+            background: white;
+            padding: 60px 80px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .welcome-card h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .welcome-card p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation bar with dropdown -->
+    <nav class="navbar">
+        <div class="logo">My App</div>
+        <div class="user-menu">
+            <button class="user-btn">{{ username }}</button>
+            <div class="dropdown">
+                <a href="/profile">Profile</a>
+                <a href="/tokens">Tokens</a>
+                <a href="/groups">Groups</a>
+                <a href="/story">Story</a>
+                <div class="divider"></div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="content">
+        <div class="welcome-card">
+            <h1>Hello, {{ username }}!</h1>
+            <p>Welcome to your dashboard</p>
+        </div>
+    </div>
+</body>
+</html>

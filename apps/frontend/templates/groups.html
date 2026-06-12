@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Groups</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f0f0; }
+
+        .navbar {
+            background: #0078d4;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { color: white; font-size: 20px; font-weight: bold; }
+
+        .user-menu { position: relative; }
+        .user-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-btn:hover { background: rgba(255,255,255,0.3); }
+        .user-btn::after { content: '▼'; font-size: 10px; }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+            z-index: 100;
+            padding-top: 5px;
+        }
+        .dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 15px;
+        }
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            background: white;
+        }
+        .dropdown a:hover { background: #f5f5f5; }
+        .dropdown .divider { border-top: 1px solid #eee; background: white; }
+        .user-menu:hover .dropdown { display: block; }
+
+        .content {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .groups-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        .groups-card h1 {
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0078d4;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            margin-top: 10px;
+        }
+        .group-list {
+            list-style: none;
+            padding: 0;
+        }
+        .group-item {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .group-icon { font-size: 1.4rem; }
+        .group-name {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .badge {
+            margin-left: auto;
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background-color: #e8f4fd;
+            color: #0078d4;
+            border: 1px solid #0078d4;
+        }
+        .no-groups {
+            color: #666;
+            font-style: italic;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #0078d4;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">My App</div>
+        <div class="user-menu">
+            <button class="user-btn">{{ username }}</button>
+            <div class="dropdown">
+                <a href="/profile">Profile</a>
+                <a href="/tokens">Tokens</a>
+                <a href="/groups">Groups</a>
+                <a href="/story">Story</a>
+                <div class="divider"></div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="groups-card">
+            <h1>Group Memberships</h1>
+            <p class="subtitle">Groups that <strong>{{ username }}</strong> is a member of via this application.</p>
+
+            {% if groups %}
+                <ul class="group-list">
+                    {% for group in groups %}
+                        {% if group.isMember %}
+                        <li class="group-item">
+                            <span class="group-icon">👥</span>
+                            <span class="group-name">{{ group.displayName }}</span>
+                            {% if not group.inToken %}
+                                <span class="badge">Nested</span>
+                            {% endif %}
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-groups">No group memberships found.</p>
+            {% endif %}
+
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Story</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+
+        /* Navigation bar */
+        .navbar {
+            background: #0078d4;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* User dropdown */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .user-btn::after {
+            content: '▼';
+            font-size: 10px;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            z-index: 100;
+            padding-top: 5px;
+        }
+
+        .dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 15px;
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            background: white;
+        }
+
+        .dropdown a:hover {
+            background: #f5f5f5;
+        }
+
+        .dropdown .divider {
+            border-top: 1px solid #eee;
+            background: white;
+            margin: 0;
+        }
+
+        .user-menu:hover .dropdown {
+            display: block;
+        }
+
+        /* Main content */
+        .content {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* Story card */
+        .story-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .story-card h1 {
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0078d4;
+        }
+
+        .story-body {
+            color: #333;
+            line-height: 1.8;
+            font-size: 16px;
+            white-space: pre-wrap;
+        }
+
+        .no-story {
+            color: #666;
+            font-style: italic;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #0078d4;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .token-section {
+            margin-bottom: 30px;
+        }
+
+        .token-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .token-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .token-label {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0078d4;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0;
+        }
+
+        .tab-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px 5px 0 0;
+            font-size: 12px;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .tab-btn.active {
+            background: #f8f8f8;
+            color: #0078d4;
+            font-weight: bold;
+            border-bottom: 2px solid #f8f8f8;
+        }
+
+        .token-box {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 0 5px 5px 5px;
+            padding: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            word-break: break-all;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .divider {
+            border-top: 1px solid #eee;
+            margin: 25px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation bar with dropdown -->
+    <nav class="navbar">
+        <div class="logo">My App</div>
+        <div class="user-menu">
+            <button class="user-btn">{{ username }}</button>
+            <div class="dropdown">
+                <a href="/profile">Profile</a>
+                <a href="/tokens">Tokens</a>
+                <a href="/groups">Groups</a>
+                <a href="/story">Story</a>
+                <div class="divider"></div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="content">
+        <div class="story-card">
+            <div class="story-section">
+                <h1>My Story</h1>
+                {% if story %}
+                <p class="story-body">{{ story }}</p>
+                {% else %}
+                <p class="no-story">No story found for your account.</p>
+                {% endif %}
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- OBO Token section -->
+            {% if obo_token %}
+            <div class="token-section">
+                <div class="token-header">
+                    <span class="token-label">Backend API OBO Token</span>
+                </div>
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="showTab('obo-token', 'header', this)">Header</button>
+                    <button class="tab-btn" onclick="showTab('obo-token', 'payload', this)">Payload</button>
+                </div>
+                <div class="token-box" id="obo-token-header">{{ obo_token.header | tojson(indent=2) }}</div>
+                <div class="token-box" id="obo-token-payload" style="display:none">{{ obo_token.payload | tojson(indent=2) }}</div>
+            </div>
+            {% endif %}
+
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function showTab(prefix, part, btn) {
+            ['header', 'payload'].forEach(p => {
+                document.getElementById(`${prefix}-${p}`).style.display = 'none';
+            });
+            document.getElementById(`${prefix}-${part}`).style.display = 'block';
+            btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

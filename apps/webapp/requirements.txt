@@ -1,0 +1,9 @@
+flask
+flask-session
+requests
+python-dotenv
+msal
+opentelemetry-sdk
+opentelemetry-instrumentation-flask
+opentelemetry-instrumentation-requests
+azure-monitor-opentelemetry-exporter

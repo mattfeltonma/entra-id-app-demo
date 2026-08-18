@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Token Debug</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f0f0; }
+
+        .navbar {
+            background: #0078d4;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { color: white; font-size: 20px; font-weight: bold; }
+
+        .user-menu { position: relative; }
+        .user-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-btn:hover { background: rgba(255,255,255,0.3); }
+        .user-btn::after { content: '▼'; font-size: 10px; }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+            z-index: 100;
+            padding-top: 5px;
+        }
+        .dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 15px;
+        }
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            background: white;
+        }
+        .dropdown a:hover { background: #f5f5f5; }
+        .dropdown .divider { border-top: 1px solid #eee; background: white; margin: 0; }
+        .user-menu:hover .dropdown { display: block; }
+
+        .content {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .debug-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 100%;
+        }
+        .debug-card h1 {
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0078d4;
+        }
+        .debug-card .subtitle {
+            color: #666;
+            font-size: 13px;
+            margin: 15px 0 25px;
+        }
+
+        .scope-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .scope-form input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .scope-form button {
+            background: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0 22px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .scope-form button:hover { background: #106ebe; }
+        .scope-form button:disabled { background: #a0a0a0; cursor: not-allowed; }
+
+        .error-box {
+            background: #fde7e9;
+            color: #a80000;
+            border-radius: 5px;
+            padding: 12px 14px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .token-section { margin-top: 10px; display: none; }
+
+        .token-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .token-label {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0078d4;
+        }
+
+        /* Tab bar for Header / Payload */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0;
+        }
+        .tab-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px 5px 0 0;
+            font-size: 12px;
+            cursor: pointer;
+            color: #555;
+        }
+        .tab-btn.active {
+            background: #f8f8f8;
+            color: #0078d4;
+            font-weight: bold;
+            border-bottom: 2px solid #f8f8f8;
+        }
+
+        .token-box {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 0 5px 5px 5px;
+            padding: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            word-break: break-all;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .divider { border-top: 1px solid #eee; margin: 25px 0; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #0078d4;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">My App</div>
+        <div class="user-menu">
+            <button class="user-btn">{{ username }}</button>
+            <div class="dropdown">
+                <a href="/profile">Profile</a>
+                <a href="/tokens">Tokens</a>
+                <a href="/groups">Groups</a>
+                <a href="/story">Story</a>
+                <a href="/chat">Chat</a>
+                <a href="/token-debug">Token Debug</a>
+                <div class="divider"></div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="debug-card">
+            <h1>Token Debug</h1>
+            <p class="subtitle">Enter a scope to acquire a delegated access token for it. If you haven't consented to the scope yet, you'll be redirected to sign in and consent.</p>
+
+            <form class="scope-form" id="scope-form">
+                <input type="text" id="scope-input" placeholder="e.g. User.Read or api://&lt;app-id&gt;/scope" autocomplete="off">
+                <button type="submit" id="get-token-btn">Get Token</button>
+            </form>
+
+            <div class="error-box" id="error-box"></div>
+
+            <div class="token-section" id="token-section">
+                <div class="token-header">
+                    <span class="token-label">Access Token</span>
+                </div>
+                <div class="tab-bar">
+                    <button type="button" class="tab-btn active" onclick="showTab('raw', this)">Raw</button>
+                    <button type="button" class="tab-btn" onclick="showTab('header', this)">Header</button>
+                    <button type="button" class="tab-btn" onclick="showTab('payload', this)">Payload</button>
+                </div>
+                <div class="token-box" id="tab-raw"></div>
+                <div class="token-box" id="tab-header" style="display:none"></div>
+                <div class="token-box" id="tab-payload" style="display:none"></div>
+            </div>
+
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("scope-form");
+        const scopeInput = document.getElementById("scope-input");
+        const getTokenBtn = document.getElementById("get-token-btn");
+        const errorBox = document.getElementById("error-box");
+        const tokenSection = document.getElementById("token-section");
+
+        function showTab(part, btn) {
+            ["raw", "header", "payload"].forEach(p => {
+                document.getElementById(`tab-${p}`).style.display = "none";
+            });
+            document.getElementById(`tab-${part}`).style.display = "block";
+            btn.closest(".tab-bar").querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = "block";
+            tokenSection.style.display = "none";
+        }
+
+        function clearError() {
+            errorBox.style.display = "none";
+            errorBox.textContent = "";
+        }
+
+        // Decode a JWT header or payload segment client-side (no signature verification),
+        // purely for inspecting the token contents. Never sent anywhere, just rendered locally.
+        function decodeJwtPart(token, index) {
+            try {
+                const segment = token.split(".")[index];
+                const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+                const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+                const json = decodeURIComponent(
+                    atob(padded)
+                        .split("")
+                        .map(c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))
+                        .join("")
+                );
+                return JSON.stringify(JSON.parse(json), null, 2);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Key used to remember the in-flight scope across the redirect to Microsoft for
+        // consent, since the browser does a full navigation away from and back to this page
+        // and any in-memory/form state is lost. sessionStorage survives that round trip.
+        const PENDING_SCOPE_KEY = "tokenDebugPendingScope";
+
+        async function requestToken(scope) {
+            clearError();
+            tokenSection.style.display = "none";
+            getTokenBtn.disabled = true;
+
+            try {
+                const r = await fetch("/token", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ scope })
+                });
+                const data = await r.json();
+
+                if (r.status === 401 && (data.error === "auth" || data.error === "consent")) {
+                    // No token yet, or consent is required — remember the scope so we can
+                    // automatically retry once the user is back on this page, then send the
+                    // browser to sign in/consent.
+                    sessionStorage.setItem(PENDING_SCOPE_KEY, scope);
+                    window.location = data.redirect;
+                    return;
+                }
+
+                // We got a definitive response (success or hard failure), so there's nothing
+                // left to retry after this.
+                sessionStorage.removeItem(PENDING_SCOPE_KEY);
+
+                if (!r.ok) {
+                    showError(data.detail || "Failed to retrieve token.");
+                    return;
+                }
+
+                const accessToken = data.access_token;
+                document.getElementById("tab-raw").textContent = accessToken;
+                document.getElementById("tab-header").textContent = decodeJwtPart(accessToken, 0) || "Unable to decode header";
+                document.getElementById("tab-payload").textContent = decodeJwtPart(accessToken, 1) || "Unable to decode payload";
+                tokenSection.style.display = "block";
+            } catch (err) {
+                sessionStorage.removeItem(PENDING_SCOPE_KEY);
+                showError("Request failed. Please try again.");
+            } finally {
+                getTokenBtn.disabled = false;
+            }
+        }
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const scope = scopeInput.value.trim();
+            if (!scope) {
+                showError("Please enter a scope.");
+                return;
+            }
+            requestToken(scope);
+        });
+
+        // If we're arriving back on this page after a consent redirect, automatically
+        // re-request the token for the scope the user originally typed in.
+        const pendingScope = sessionStorage.getItem(PENDING_SCOPE_KEY);
+        if (pendingScope) {
+            scopeInput.value = pendingScope;
+            requestToken(pendingScope);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pyjwt[crypto]
+python-dotenv
+msal
+azure-storage-blob
+azure-core
+openai
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-requests
+azure-monitor-opentelemetry-exporter

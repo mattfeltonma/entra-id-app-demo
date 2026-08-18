@@ -5,8 +5,9 @@
 .proxy
 .DS_Store
 
-# Python virtual environments
+# Python shit
 .venv
+__pycache__/
 
 # Flask data
 .flask_session
